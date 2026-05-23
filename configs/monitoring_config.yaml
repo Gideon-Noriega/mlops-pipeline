@@ -1,0 +1,50 @@
+drift:
+  # Fraction of features with detected drift to trigger alert
+  threshold: 0.3
+  # Statistical test settings
+  tests:
+    numerical: ks  # Kolmogorov-Smirnov test
+    categorical: chi2  # Chi-squared test
+  # Confidence level for drift detection
+  confidence: 0.95
+
+performance:
+  # Relative metric drop to flag degradation
+  degradation_threshold: 0.05
+  # Metrics to monitor
+  monitored_metrics:
+    - auc_roc
+    - auc_pr
+    - precision
+    - recall
+    - f1
+
+alerts:
+  # Cooldown between duplicate alerts (minutes)
+  cooldown_minutes: 60
+  # Alert channels
+  channels:
+    - type: slack
+      webhook_url_env: ALERT_WEBHOOK_URL
+    - type: log
+  # Severity thresholds
+  severity:
+    warning_drift_fraction: 0.3
+    critical_drift_fraction: 0.5
+
+retraining:
+  # Auto-retrain when drift exceeds threshold
+  auto_retrain: true
+  # Minimum time between retraining runs (hours)
+  min_interval_hours: 24
+  # Data source for retraining
+  data_source: synthetic
+  n_samples: 100000
+
+reporting:
+  # Directory for drift reports
+  output_dir: reports/monitoring
+  # Generate HTML reports
+  html_reports: true
+  # Retain reports for N days
+  retention_days: 30

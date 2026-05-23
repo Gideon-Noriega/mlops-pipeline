@@ -1,0 +1,56 @@
+features:
+  # Transaction amount features
+  amount:
+    - transaction_amount_zscore
+    - amount_to_avg_ratio
+    - log_amount
+    - amount_percentile
+
+  # Temporal features
+  temporal:
+    - hour_of_day
+    - hour_sin
+    - hour_cos
+    - day_of_week
+    - is_weekend
+    - is_night
+    - time_since_last_transaction
+
+  # Merchant features
+  merchant:
+    - merchant_category_risk_score
+
+  # Distance features
+  distance:
+    - log_distance
+    - distance_zscore
+    - is_far_from_home
+
+  # Frequency features
+  frequency:
+    - transaction_frequency_1h
+    - transaction_frequency_6h
+    - transaction_frequency_24h
+
+# Rolling window sizes (hours)
+frequency_windows:
+  - 1
+  - 6
+  - 24
+
+# Merchant category risk scores (baseline)
+merchant_risk_scores:
+  grocery: 0.01
+  gas_station: 0.02
+  restaurant: 0.015
+  online_shopping: 0.05
+  entertainment: 0.03
+  travel: 0.04
+  healthcare: 0.01
+  utilities: 0.01
+
+# Feature engineering settings
+settings:
+  zscore_clip: 5.0
+  min_transactions_for_frequency: 2
+  distance_far_threshold_std: 2.0

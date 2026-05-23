@@ -1,0 +1,55 @@
+name: Training Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      data_source:
+        description: "Data source (synthetic/kaggle)"
+        default: "synthetic"
+        type: string
+      n_samples:
+        description: "Number of training samples"
+        default: "100000"
+        type: string
+      run_hpo:
+        description: "Run hyperparameter optimization"
+        default: false
+        type: boolean
+
+  push:
+    paths:
+      - "data/**"
+      - "configs/model_config.yaml"
+      - "configs/feature_config.yaml"
+    branches: [main]
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install -e .
+
+      - name: Run training pipeline
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          MLFLOW_S3_ENDPOINT_URL: ${{ secrets.MLFLOW_S3_ENDPOINT_URL }}
+        run: |
+          python -m src.pipelines.training_pipeline
+
+      - name: Upload training artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-results
+          path: reports/

@@ -1,0 +1,55 @@
+name: Deploy Model Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_version:
+        description: "Model version to deploy"
+        required: false
+        type: string
+  repository_dispatch:
+    types: [model-registered]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build model server image
+        run: |
+          docker build -t fraud-detection-server:latest -f src/serving/Dockerfile .
+
+      - name: Run health check
+        run: |
+          docker run -d --name test-server \
+            -e MLFLOW_TRACKING_URI=${{ secrets.MLFLOW_TRACKING_URI }} \
+            -e AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }} \
+            -e AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }} \
+            -p 8000:8000 \
+            fraud-detection-server:latest
+
+          sleep 10
+
+          curl -f http://localhost:8000/health || exit 1
+          docker stop test-server
+
+      - name: Deploy to production
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          echo "Deploying model server to production..."
+          # In production: push image to registry and update deployment
+          # docker push registry.example.com/fraud-detection-server:latest
+          # ssh $DEPLOY_HOST "docker compose pull && docker compose up -d model-server"
+
+      - name: Verify deployment
+        run: |
+          echo "Deployment verification would go here"
+          # curl -f https://api.production.example.com/health

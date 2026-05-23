@@ -1,0 +1,30 @@
+model:
+  algorithm: xgboost
+  version: "1.0"
+  threshold: 0.5
+  hyperparameters:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 20
+
+training:
+  test_size: 0.2
+  random_state: 42
+  cv_folds: 5
+
+registry:
+  model_name: fraud-detection
+  experiment_name: fraud-detection
+  promotion_threshold:
+    auc_roc: 0.95
+    auc_pr: 0.80
+    precision_at_5pct_fpr: 0.70
+
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 2
+  model_stage: Production
